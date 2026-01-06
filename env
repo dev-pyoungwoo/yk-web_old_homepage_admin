@@ -3,6 +3,20 @@
 # 루트
 export HOMEPAGE_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# FRONT env
+export API_BASE_URL="http://local-ykos:8080"
+export API_BASE_URL_V1="http://local-ykos:8080/admin/v1"
+
+export NEXT_PUBLIC_API_BASE_URL_V1="http://local-ykos:8080/admin/v1"
+export NEXT_PUBLIC_IMAGE_URL_V1="http://local-ykos:8080"
+export NEXT_PUBLIC_IMG_BASE_URL="http://local-ykos:8080"
+
+# DB (local)
+export DB_URL="jdbc:mariadb://localhost:3306/YK?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8"
+export DB_USERNAME="ykos"
+export DB_PASSWORD="ykos"
+
+
 # 포트
 export HOMEPAGE_BACKEND_PORT=8080
 export HOMEPAGE_CONSOLE_PORT=3000
@@ -26,3 +40,4 @@ start-all()      { bash "$HOMEPAGE_HOME/scripts/start-all.sh"; }
 stop-all()       { bash "$HOMEPAGE_HOME/scripts/stop-all.sh"; }
 
 echo "homepage-admin env loaded"
+env | sort

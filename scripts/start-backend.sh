@@ -5,13 +5,14 @@ set -e
 # env 체크
 # ===============================
 
+
 if [ -z "$HOMEPAGE_HOME" ]; then
     echo "env is not loaded."
     exit 1
 fi
 
 
-JAR_FILE=$(ls "$HOMEPAGE_HOME/apps/brand_back/build/libs/"*.jar | head -n 1)
+JAR_FILE=$(ls "$HOMEPAGE_HOME/apps/brand_back/build/libs/"*-SNAPSHOT.jar | head -n 1)
 
 if [ -z "$JAR_FILE" ]; then
   echo "Backend jar not found. Run build-project first."
