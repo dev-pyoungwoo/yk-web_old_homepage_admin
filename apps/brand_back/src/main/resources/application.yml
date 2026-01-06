@@ -10,9 +10,12 @@ spring:
     name: brand
 
   datasource:
-    url: jdbc:mariadb://3.38.49.168:3306/branddb?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
-    username: brand
-    password: brand1@
+    # url: jdbc:mariadb://3.38.49.168:3306/branddb?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    # username: brand
+    # password: brand1@
+    url: jdbc:mariadb://13.209.25.13:3306/YK?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: yklawfirm
+    password: yklawfirm~!25@#
     driver-class-name: org.mariadb.jdbc.Driver
 
   jpa:

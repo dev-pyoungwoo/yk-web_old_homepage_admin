@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# 루트
+export HOMEPAGE_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# 포트
+export HOMEPAGE_BACKEND_PORT=8080
+export HOMEPAGE_CONSOLE_PORT=3000
+
+# JVM 옵션
+export HOMEPAGE_JAVA_OPTS="-Xms512m -Xmx1024m"
+
+# 로그/런타임
+export HOMEPAGE_LOG_DIR="$HOMEPAGE_HOME/logs"
+mkdir -p "$HOMEPAGE_LOG_DIR"
+
+# =============================
+# 실행 함수 (chmod 불필요)
+# =============================
+build-project()  { bash "$HOMEPAGE_HOME/scripts/build-project.sh"; }
+start-backend()  { bash "$HOMEPAGE_HOME/scripts/start-backend.sh"; }
+stop-backend()   { bash "$HOMEPAGE_HOME/scripts/stop-backend.sh"; }
+start-console()  { bash "$HOMEPAGE_HOME/scripts/start-console.sh"; }
+stop-console()   { bash "$HOMEPAGE_HOME/scripts/stop-console.sh"; }
+start-all()      { bash "$HOMEPAGE_HOME/scripts/start-all.sh"; }
+stop-all()       { bash "$HOMEPAGE_HOME/scripts/stop-all.sh"; }
+
+echo "homepage-admin env loaded"
