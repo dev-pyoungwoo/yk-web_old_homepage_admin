@@ -1,0 +1,422 @@
+@use "reset";
+@use "font";
+@use "variables";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/Pretendard/dist/web/static/pretendard.css');
+
+/* 숨기기 기본값 */
+.toggle-content {
+  display: none;
+  margin-top: 10px;
+  padding: 10px;
+  background: #f4f4f4;
+  border: 1px solid #ccc;
+  font-family: monospace;
+}
+
+/* 체크되었을 때 보여줌 */
+[id*="toggle-json"]:checked ~ .toggle-content {
+  display: block;
+}
+
+label {
+  cursor: pointer;
+  user-select: none;
+  font-weight: bold;
+}
+
+
+:root {
+  --header-height: 6rem
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  //font-family: SUIT-Regular, sans-serif;
+}
+
+html, body {
+  @apply h-full w-full p-0 m-0;
+  max-width: 100%;
+  overflow-x: hidden;
+  //font-size: 62.5%;
+  font-size: 10px;
+  font-family: 'Pretendard', sans-serif;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* tailwind input-number 화살표 제거용 */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+.customHeaderCalendar {
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  border: none;
+  border-radius: 1rem !important;
+
+  .react-datepicker__header {
+    background-color: white;
+    border-bottom: 1px solid #e6e6e6;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .react-datepicker__day--selected {
+    background-color: #102169;
+    color: white;
+  }
+
+  .react-datepicker__day--outside-month{
+    visibility: visible;
+    opacity: 0.4;
+  }
+
+  .react-datepicker__day--today {
+    text-decoration: underline;
+  }
+}
+
+.custom-month-container {
+  width: auto;
+
+  .react-datepicker__current-month {
+    font-size: 1.6rem;
+  }
+
+  .react-datepicker__day, .react-datepicker__day-name {
+    font-size: 1.6rem;
+    width: 3rem;
+    height: 3rem;
+    line-height: 3rem;
+  }
+
+  .react-datepicker__navigation {
+    top: 0.5rem;
+  }
+}
+
+input:not([type=checkbox]):not([type=radio]), select, textarea {
+  padding: 1.5rem 1.6rem;
+  border: .1rem solid #A6A8AB;
+
+  &:focus {
+    border: .1rem solid variables.$main-color;
+    outline: .1rem solid variables.$main-color;
+  }
+
+}
+
+select {
+  padding: 1.7rem 1.6rem;
+}
+
+input[type=checkbox] {
+  appearance: none; /* 기본 체크박스 스타일 제거 */
+  -webkit-appearance: none;
+  width: 2rem;
+  height: 2rem;
+  border: .2rem solid #ccc; /* 기본 테두리 */
+  border-radius: .4rem; /* 모서리 둥글게 */
+  background-color: white; /* 초기 배경 */
+  cursor: pointer;
+
+  &:hover{
+    border-color: variables.$main-color;
+  }
+
+  &:checked {
+    position: relative;
+    background-color:  variables.$main-color; /* 체크된 배경 색상 */
+    border-color: variables.$main-color;
+
+    &::after {
+      position: absolute;
+      font-size: 1.4rem;
+      content: '✔'; /* 체크 표시 */
+      display: block;
+      color: white;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    &:hover {
+      border-color: #ccc; /* 기본 테두리 */
+    }
+  }
+
+  &:disabled {
+    background-color: variables.$color-gray-9;
+    border-color: variables.$color-gray-9;
+    opacity: .7;
+  }
+}
+
+input[type=radio] {
+  appearance: none; /* 기본 체크박스 스타일 제거 */
+  -webkit-appearance: none;
+  width: 2rem;
+  height: 2rem;
+  border: .4rem solid #ccc; /* 기본 테두리 */
+  border-radius: 50%; /* 모서리 둥글게 */
+  background-color: white; /* 초기 배경 */
+  cursor: pointer;
+
+  &:hover{
+    border: .4rem solid variables.$main-color; /* 기본 테두리 */
+  }
+
+  &:checked {
+    position: relative;
+    border: .5rem solid variables.$main-color;
+
+    &::after {
+      position: absolute;
+      font-size: 1.4rem;
+      display: block;
+      color: white;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  &:disabled {
+    background-color: variables.$color-gray-9;
+    border-color: variables.$color-gray-9;
+    opacity: .7;
+  }
+}
+
+#error {
+  input, select {
+    border: .1rem solid variables.$color-red;
+
+    &:focus {
+      border: .1rem solid variables.$color-red;
+      outline: .1rem solid variables.$color-red;
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  html {
+    color-scheme: dark;
+  }
+}
+
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 10% 3.9%;
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
+    --layout: 210,18.2%,95.7%;
+    --sidebar-background: 0 0% 93%;
+    --sidebar-foreground: 220 9% 34%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 217 37% 71%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-active: 236,66.9%,48.6%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+    --dashboard-foreground: 236,66.9%,48.6%;
+  }
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 5.9% 10%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 240 4.9% 83.9%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    --layout: 210,18.2%,95.7%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-active: 236,66.9%,48.6%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+    --dashboard-foreground: 236,66.9%,48.6%;
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  /* 스크롤 숨김 */
+  .custom-scroll-hidden::-webkit-scrollbar {
+    display: none;
+  }
+  .custom-scroll-hidden {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE, Edge */
+  }
+
+  .custom-scrollbar {
+    scrollbar-width: thin; /* Firefox */
+    scrollbar-color: transparent transparent;
+    scrollbar-gutter: stable;
+
+    &::-webkit-scrollbar {
+      width: 0.5rem; /* 세로 스크롤바 너비 */
+      height: 0.5rem; /* 가로 스크롤바 너비 (필요 시) */
+    }
+    &::-webkit-scrollbar-track {
+      background: #f3f4f6; /* 트랙색 */
+      border-radius: 0.25rem; /* 트랙 둥글게 */
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: #d1d5db; /* 스크롤 thumb 색상 */
+      border-radius: 0.25rem; /* thumb 둥글게 */
+      transition: background-color 0.3s ease-in-out, opacity 0.3s ease-in-out;
+    }
+    &::-webkit-scrollbar-thumb:hover {
+      background-color: #9ca3af;
+    }
+    &:hover {
+      scrollbar-color: #d1d5db #EDEDED;
+    }
+
+    /* 다크 모드용 스타일 */
+    @media (prefers-color-scheme: dark) {
+      &::-webkit-scrollbar-track {
+        background: #374151; /* 다크모드 트랙색 */
+      }
+      &::-webkit-scrollbar-thumb {
+        background-color: #6b7280; /* 다크모드 thumb 색상 */
+      }
+    }
+  }
+
+  .common-btn {
+    @apply rounded-[0.5rem];
+
+    &.disabled,
+    &:disabled {
+      @apply opacity-20 cursor-not-allowed;
+    }
+
+    &.lg {
+      @apply px-[3rem] py-[2rem] text-btntextL;
+    }
+    &.md {
+      @apply px-[2rem] py-[1.5rem] text-btntextM;
+    }
+    &.sm {
+      @apply px-[2rem] py-[1rem] text-btntextS;
+    }
+  }
+
+  .common-border {
+    padding: 1.5rem 1.6rem;
+    border: .1rem solid #A6A8AB;
+
+    &:focus {
+      border: .1rem solid variables.$main-color;
+      outline: .1rem solid variables.$main-color;
+    }
+  }
+
+  .link {
+    @apply text-primary-500 underline cursor-pointer
+  }
+
+}
+
+@layer base {
+  * {
+    @apply border-border;}
+  body {
+    @apply bg-background text-foreground;}}
+
+
+/* 에디터 테이블 선택 css */
+.selectedCell {
+  outline: 2px solid #3b82f6 !important;
+  background-color: rgba(59, 130, 246, 0.12);
+  border-radius: 4px;
+}
+
+/* 열 너비 조절 핸들 표시 */
+.column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: #3b82f6;
+  cursor: col-resize;
+  z-index: 10;
+}

@@ -1,0 +1,23 @@
+export enum CommonCodeGroupEnum {
+  BUSINESS_CATEGORY = "BUSINESS_CATEGORY",
+  BADGE = "BADGE",
+  BRANCH_TYPE = "BRANCH_TYPE",
+  CAREER_TYPE = "CAREER_TYPE",
+  KOREAN_BYEONHUB = "KOREAN_BYEONHUB",
+  KOREAN_BYEONHUB_2DEPTH = "KOREAN_BYEONHUB_2DEPTH",
+  LABEL_CODE = "LABEL_CODE",
+  LAWYER_TYPE = "LAWYER_TYPE",
+}
+
+// 게시판 보드 타입
+export enum BoardType {
+  BUSINESS_CATEGORY = "BUSINESS_CATEGORY", // 업무 분야
+  BUSINESS_CASE = "BUSINESS_CASE", // 업무 사례
+  CLIENT_REVIEW = "CLIENT_REVIEW", // 의뢰인 후기
+  NOTICE = "NOTICE", // 공지 사항
+  QA = "QA", // Q & A 라운지
+  MEDIA_NEWS = "MEDIA_NEWS", // 언론 보도
+  CLASS_ACTION = "CLASS_ACTION", // 차액 가맹금
+  BLOG = "BLOG", // 게시판 BLOG
+  LEGAL_INFO = "LEGAL_INFO", // 법률 정보
+}

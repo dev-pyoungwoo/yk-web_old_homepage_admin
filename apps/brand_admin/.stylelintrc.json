@@ -1,0 +1,72 @@
+{
+  "extends": [
+    "stylelint-config-standard-scss",
+    "stylelint-config-prettier-scss",
+    "stylelint-config-clean-order",
+    "stylelint-config-clean-order/error"
+  ],
+  "overrides": [
+    {
+      "files": ["**/*.scss"],
+      "customSyntax": "postcss-scss"
+    }
+  ],
+  "plugins": ["stylelint-order"],
+  "rules": {
+    "scss/at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": ["use", "forward"]
+      }
+    ],
+    "scss/at-import-no-partial-leading-underscore": null,
+    "scss/comment-no-empty": true,
+    "scss/double-slash-comment-whitespace-inside": null,
+    "no-empty-source": null,
+    "declaration-no-important": true,
+    "custom-property-no-missing-var-function": true,
+    "string-no-newline": true,
+    "no-unknown-animations": true,
+    "length-zero-no-unit": true,
+    "color-named": "never",
+    "rule-empty-line-before": [
+      "always-multi-line",
+      {
+        "except": ["first-nested"],
+        "ignore": ["after-comment"]
+      }
+    ],
+    "max-nesting-depth": [3, { "severity": "warning" }],
+    "declaration-block-single-line-max-declarations": [1, { "severity": "warning" }],
+    "number-max-precision": [3, { "severity": "warning" }],
+    "alpha-value-notation": "number",
+    "function-url-quotes": "always",
+    "order/properties-order": [
+     [
+       "position",
+       "top",
+       "right",
+       "bottom",
+       "left",
+       "z-index",
+       "display",
+       "flex",
+       "align-items",
+       "justify-content",
+       "width",
+       "height",
+       "margin",
+       "padding",
+       "background",
+       "color",
+       "font-size",
+       "font-weight",
+       "line-height",
+       "text-align"
+     ],
+      {
+        "unspecified": "bottomAlphabetical"
+      }
+    ]
+  }
+}

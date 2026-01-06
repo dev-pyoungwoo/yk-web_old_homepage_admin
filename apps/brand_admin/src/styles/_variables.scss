@@ -1,0 +1,78 @@
+/** @format */
+
+// break point
+$breakpoint-mobile: 768px;
+$breakpoint-desktop: 1200px;
+$desktop-max-width: 1440px;
+$moblie-max-width: 400px;
+
+// dvh
+$dvh: var(--vh, 1vh);
+$font-size-h1: 48px;
+$font-size-h2: 32px;
+$font-size-h3: 24px;
+$font-size-h4: 20px;
+$font-size-sub1: 16px;
+$font-size-sub2: 14px;
+$font-size-sub3: 13px;
+$font-size-sub4: 12px;
+$font-size-body1: 16px;
+$font-size-body2: 14px;
+$font-size-button: 14px;
+$font-size-caption1: 14px;
+$font-size-caption2: 12px;
+
+// 브랜드사이트 Colors
+$main-color: #132254;
+$main-deep-color: #0f244a;
+$main-gray-color: #888;
+$main-black-color: #231917;
+
+// Colors
+$color-white: #fff !default;
+$color-black: #000 !default;
+$color-black-rgb: 0, 0, 0;
+$color-gray-1: #111 !default;
+$color-gray-2: #232323 !default;
+$color-gray-4: #4c4c4c !default;
+$color-gray-4-rgb: 76, 76, 76;
+$color-gray-7: #767676 !default;
+$color-gray-8: #8c8c8c !default;
+$color-gray-9: #999 !default;
+$color-gray-a: #aaa !default;
+$color-gray-c: #ccc !default;
+$color-gray-d: #ddd !default;
+$color-gray-e: #eee !default;
+$color-gray-f: #f6f6f6 !default;
+
+//grayscale
+$grayscale-black: #0a0a0a;
+$grayscale-black90: #424242;
+$grayscale-black80: #616161;
+$grayscale-black70: #757575;
+$grayscale-black60: #9b9ca0;
+$grayscale-black50: #c2c2c2;
+$grayscale-black40: #dfdfe2;
+$grayscale-black30: #eaebee;
+$grayscale-black20: #f3f3f6;
+$color-bg: #f6f6f6 !default;
+$color-blue: #0071f0 !default;
+$color-blue-dark: #0053b3 !default;
+$color-red: #eb0d00 !default;
+$color-red-rgb: 235, 13, 0;
+$color-orange: #ff9500 !default;
+$color-yellow: #fc0 !default;
+$color-green: #26873e !default;
+$color-teal: #5ac8fa !default;
+$color-indigo: #5856d6 !default;
+$color-purple: #af52de !default;
+$color-pink: #ff2d55 !default;
+$color-em: #ff59e3 !default;
+
+// Sizes
+$w-idol-m: 132px;
+$w-idol: 140px;
+$h-idol: 220px;
+$h-nav: 44px;
+$h-footer: 32px;
+$x-scroll-aid: 52px;

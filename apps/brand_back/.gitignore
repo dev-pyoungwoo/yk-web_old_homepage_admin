@@ -1,0 +1,69 @@
+# Ignore Gradle GUI config
+gradle-app.setting
+
+# Avoid ignore Gradle wrappper properties
+!gradle-wrapper.properties
+
+# Cache of project
+.gradletasknamecache
+
+HELP.md
+.gradle
+**/.gradle
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+**/bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+**/out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+### QueryDsl ###
+**/src/main/generated
+
+### Application ###
+#**/application-local.yml
+**/application-*.yml
+
+#이미지 업로드 폴더
+**/upload_file/
+
+#쉘 스크립트
+*.sh
+
+#도커 파일 이그노어 처리
+/Dockerfile
+
+#로그
+/logs
