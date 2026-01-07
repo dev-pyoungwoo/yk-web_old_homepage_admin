@@ -35,6 +35,12 @@ cd scripts
 build-project
 ```
 
+JDK 21버전 설치.
+```
+sudo apt update
+sudo apt install -y openjdk-21-jdk
+```
+
 그 후, 각각의 쉘들을 실행합니다.
 ```
 start-all
