@@ -39,7 +39,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
                             "https://stage-crime.yklawfirm.co.kr",
                             "https://dev-crime.yklawfirm.co.kr",
                             "https://www.yklawfirm-crime.co.kr",
-                            "http://local-ykos:*"
+                            "http://local-ykos:*",
+                            "http://admin.yklawfirm.co.kr/*"
                     )
             );
         }
