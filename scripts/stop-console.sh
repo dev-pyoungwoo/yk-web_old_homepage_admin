@@ -1,24 +1,25 @@
 #!/bin/bash
 set -e
 
-# ===============================
-# env 체크
-# ===============================
-
 if [ -z "$HOMEPAGE_HOME" ]; then
     echo "env is not loaded."
     exit 1
 fi
 
-PID_FILE="$HOMEPAGE_LOG_DIR/console.pid"
+PORT=${HOMEPAGE_CONSOLE_PORT:-3000}
 
-[ ! -f "$PID_FILE" ] && echo "Console not running" && exit 0
+echo "Stopping frontend on port $PORT"
 
-PID=$(cat "$PID_FILE")
-echo "Stopping console (pid=$PID)"
+PIDS=$(ss -lptn | grep ":$PORT " | grep -oP 'pid=\K[0-9]+')
 
-kill "$PID"
-sleep 2
-kill -9 "$PID" 2>/dev/null || true
+if [ -z "$PIDS" ]; then
+    echo "No process listening on port $PORT"
+    exit 0
+fi
 
-rm -f "$PID_FILE"
+for PID in $PIDS; do
+    echo "Killing PID $PID"
+    kill -9 "$PID" 2>/dev/null || true
+done
+
+echo "Frontend stopped"
