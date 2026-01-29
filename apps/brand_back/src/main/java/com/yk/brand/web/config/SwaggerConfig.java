@@ -76,7 +76,7 @@ public class SwaggerConfig {
         openApi.setServers(List.of(
                 servers.get(0),
                 new Server().url("https://dev-api.yklawfirm.co.kr").description("[ **** 개발 **** ]"),
-                new Server().url("https://stage-api.yklawfirm.co.kr").description("[ **** 스테이징 **** ]")
+                new Server().url("https://stage-api.yklawfirm.co.kr").description("[ **** 스테이징 **** ]"),
                 new Server().url("https://api.yklawfirm.co.kr/").description("[ **** 운영 **** ]")
         ));
     }
