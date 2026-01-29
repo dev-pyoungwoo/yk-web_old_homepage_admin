@@ -57,3 +57,4 @@ springdoc:
   swagger-ui:
     doc-expansion: none
     tags-sorter: alpha
+
