@@ -42,7 +42,7 @@ logging:
     org.hibernate.orm.jdbc.bind: TRACE # SQL 바인딩 값 로깅
 
 file:
-  root-path: /home/brand/yk/brand_back/
+  root-path: /data/upload_file/
 
 management:
   endpoints:
@@ -57,4 +57,3 @@ springdoc:
   swagger-ui:
     doc-expansion: none
     tags-sorter: alpha
-
