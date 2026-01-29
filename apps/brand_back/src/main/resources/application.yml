@@ -2,8 +2,7 @@ server:
   compression:
     enabled: true
     mime-types: application/json,application/xml,text/html,text/xml,text/plain
-    min-response-size: 1024  # 최소 압축 사이즈 (바이트)
-
+    min-response-size: 1024 # 최소 압축 사이즈 (바이트)
 
 spring:
   application:
@@ -20,17 +19,17 @@ spring:
 
   jpa:
     hibernate:
-#      dialect: org.hibernate.dialect.MariaDBDialect
+      #      dialect: org.hibernate.dialect.MariaDBDialect
       ddl-auto: none
     properties:
       hibernate:
-        format_sql: true   # SQL 포맷팅 (가독성 향상)
-#        use_sql_comments: true  # SQL에 주석 추가
-        highlight_sql: true       # SQL 색상 강조 활성화
-        default_batch_fetch_size: 50   # SELECT 쿼리 배치 설정
-        jdbc.batch_size: 50           # INSERT, UPDATE, DELETE 배치 설정
-    show-sql: true   # SQL 쿼리 출력
-    open-in-view: false  # 성능 최적화를 위해 false 권장
+        format_sql: true # SQL 포맷팅 (가독성 향상)
+        #        use_sql_comments: true  # SQL에 주석 추가
+        highlight_sql: true # SQL 색상 강조 활성화
+        default_batch_fetch_size: 50 # SELECT 쿼리 배치 설정
+        jdbc.batch_size: 50 # INSERT, UPDATE, DELETE 배치 설정
+    show-sql: true # SQL 쿼리 출력
+    open-in-view: false # 성능 최적화를 위해 false 권장
 
   servlet:
     multipart:

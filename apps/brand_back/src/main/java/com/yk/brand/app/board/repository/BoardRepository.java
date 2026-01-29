@@ -20,6 +20,8 @@ import java.util.Set;
 @Transactional(readOnly = true)
 public interface BoardRepository extends JpaRepository<Board, Long>, BoardRepositoryCustom {
 
+    List<Board> findFetchAllByStatusAndTypeOrderByIdDesc(UseStatus status, CommonGroupType type);
+
     Page<Board> findContentAllByType(CommonGroupType type, Pageable pageable);
 
     @EntityGraph(attributePaths = {"businessCategory.parent"})

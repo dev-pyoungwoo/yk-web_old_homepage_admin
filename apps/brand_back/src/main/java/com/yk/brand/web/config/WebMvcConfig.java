@@ -38,9 +38,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                             "https://dev-api.yklawfirm.co.kr",
                             "https://stage-crime.yklawfirm.co.kr",
                             "https://dev-crime.yklawfirm.co.kr",
-                            "https://www.yklawfirm-crime.co.kr",
-                            "http://local-ykos:*",
-                            "http://admin.yklawfirm.co.kr:*"
+                            "https://www.yklawfirm-crime.co.kr"
                     )
             );
         }
@@ -60,8 +58,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                             "https://yklawfirm.co.kr",
                             "https://*.yklawfirm.co.kr",
                             "https://yklawfirm-crime.co.kr",
-                            "https://*.yklawfirm-crime.co.kr",
-                            "http://local-ykos:*"
+                            "https://*.yklawfirm-crime.co.kr"
                     ));
         }
     }
