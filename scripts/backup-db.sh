@@ -9,7 +9,7 @@ set -e
 # Azure VM(20.214.16.250)에 접속하여 데이터베이스를 백업합니다.
 #
 # 데이터베이스: 20.214.16.250의 YK
-# 백업 저장: 내부망의 ~/backups/homepage
+# 백업 저장: 내부망의 ~/backups/homepage/data
 # ===============================
 
 # Azure VM 정보
@@ -25,7 +25,7 @@ DB_USER="yklawfirm"
 DB_PASSWORD="yklawfirm~!25@#"
 
 # 로컬 백업 설정 (내부망)
-BACKUP_LOCAL_DIR="$HOME/backups/homepage"
+BACKUP_LOCAL_DIR="$HOME/backups/homepage/data"
 BACKUP_RETENTION_DAYS=30  # 백업 파일 보관 기간 (일)
 
 # Slack 웹훅 설정

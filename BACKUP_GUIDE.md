@@ -6,7 +6,7 @@
 - **사용자 계정**: `data` (superuser 권한 불필요)
 - **데이터베이스 서버**: Azure VM Ubuntu (20.214.16.250)
 - **데이터베이스**: YK
-- **백업 저장 위치**: 내부망 Ubuntu의 `~/backups/homepage`
+- **백업 저장 위치**: 내부망 Ubuntu의 `~/backups/homepage/data`
 - **SSH 키**: `~/backups/key/azure_key.pem`
 
 **이 스크립트는 내부망 Ubuntu에서 실행되며, Azure VM에 접속하여 데이터베이스를 백업합니다.**
@@ -97,7 +97,7 @@ chmod +x scripts/backup-db.sh
 - `DB_HOST="127.0.0.1"` ✅ (Azure VM 내부에서 접속)
 - `DB_NAME="YK"` ✅
 - `DB_USER="yklawfirm"` ✅
-- `BACKUP_LOCAL_DIR="$HOME/backups/homepage"` ✅
+- `BACKUP_LOCAL_DIR="$HOME/backups/homepage/data"` ✅
 
 ---
 
@@ -124,10 +124,10 @@ bash scripts/backup-db.sh
 [2026-02-09 14:00:01] 데이터베이스 백업 시작: YK@20.214.16.250
 [2026-02-09 14:00:01] ==========================================
 [2026-02-09 14:00:02] Azure VM에서 데이터베이스 덤프 생성 중...
-[2026-02-09 14:00:06] 덤프 생성 및 다운로드 완료: /home/data/backups/homepage/YK_backup_20260209_140000.sql
+[2026-02-09 14:00:06] 덤프 생성 및 다운로드 완료: /home/data/backups/homepage/data/YK_backup_20260209_140000.sql
 [2026-02-09 14:00:06] 덤프 파일 크기: 50M
 [2026-02-09 14:00:07] 백업 파일 압축 중...
-[2026-02-09 14:00:08] 압축 완료: /home/data/backups/homepage/YK_backup_20260209_140000.sql.gz
+[2026-02-09 14:00:08] 압축 완료: /home/data/backups/homepage/data/YK_backup_20260209_140000.sql.gz
 [2026-02-09 14:00:08] 압축 후 파일 크기: 10M
 [2026-02-09 14:00:08] ==========================================
 [2026-02-09 14:00:08] 백업 완료
@@ -136,7 +136,7 @@ bash scripts/backup-db.sh
 **백업 파일 확인:**
 
 ```bash
-ls -lh ~/backups/homepage/
+ls -lh ~/backups/homepage/data/
 ```
 
 ---
@@ -175,7 +175,7 @@ AZURE_KEY=~/backups/key/azure_key.pem
 
 ## 백업 파일 위치
 
-- **내부망 Ubuntu**: `~/backups/homepage/YK_backup_YYYYMMDD_HHMMSS.sql.gz`
+- **내부망 Ubuntu**: `~/backups/homepage/data/YK_backup_YYYYMMDD_HHMMSS.sql.gz`
 - **로그**: `~/logs/backup/backup-db.log`
 - **Cron 로그**: `~/logs/backup/backup-cron.log`
 
@@ -303,7 +303,7 @@ tail -f ~/logs/backup/backup-cron.log
 1. **이 스크립트는 내부망 Ubuntu(192.168.0.237)의 `data` 계정에서 실행됩니다**
 2. **superuser 권한이 필요하지 않습니다**
 3. **SSH 키 파일(~/backups/key/azure_key.pem)이 필요합니다**
-4. **백업 파일은 내부망 Ubuntu의 ~/backups/homepage에 저장됩니다**
+4. **백업 파일은 내부망 Ubuntu의 ~/backups/homepage/data에 저장됩니다**
 5. **Azure VM에 SSH 접속하여 데이터베이스를 백업합니다**
 6. **데이터베이스 접속은 Azure VM 내부에서 localhost로 접속합니다**
 
@@ -316,7 +316,7 @@ tail -f ~/logs/backup/backup-cron.log
 3. Azure VM에서 `mysqldump` 실행하여 데이터베이스 덤프 생성
 4. 덤프 결과를 SSH를 통해 **내부망 Ubuntu**로 다운로드
 5. 내부망 Ubuntu에서 덤프 파일 압축 (gzip)
-6. 압축된 파일을 `~/backups/homepage`에 저장
+6. 압축된 파일을 `~/backups/homepage/data`에 저장
 7. Slack 알림 전송
 
 ---
