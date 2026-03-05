@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+JOB_SCRIPT="/data/homepage/scripts/sync-assets-and-json.sh"
+LOG_FILE="/data/homepage/logs/sync-assets-and-json.log"
+CRON_TAG="# SYNC_ASSETS_AND_JSON_JOB"
+
+mkdir -p /data/homepage/logs
+
+if [[ ! -x "$JOB_SCRIPT" ]]; then
+  echo "[ERROR] 실행 스크립트가 없거나 실행 권한이 없습니다: $JOB_SCRIPT"
+  echo "        chmod +x $JOB_SCRIPT 를 먼저 실행하세요."
+  exit 1
+fi
+
+TMP_CRON="$(mktemp)"
+trap 'rm -f "$TMP_CRON"' EXIT
+
+# 기존 crontab 읽기 (없으면 빈 파일)
+crontab -l 2>/dev/null > "$TMP_CRON" || true
+
+# 기존 동일 작업 제거(중복 방지)
+sed -i '/SYNC_ASSETS_AND_JSON_JOB/d' "$TMP_CRON"
+sed -i '\|/data/homepage/scripts/sync-assets-and-json.sh|d' "$TMP_CRON"
+sed -i '/CRON_TZ=Asia\/Seoul/d' "$TMP_CRON"
+
+# 새 항목 추가
+{
+  echo "CRON_TZ=Asia/Seoul"
+  echo "0 3,15 * * * /bin/bash $JOB_SCRIPT >> $LOG_FILE 2>&1 $CRON_TAG"
+} >> "$TMP_CRON"
+
+crontab "$TMP_CRON"
+
+echo "[OK] cron 등록 완료"
+echo "----- 현재 cron -----"
+crontab -l
