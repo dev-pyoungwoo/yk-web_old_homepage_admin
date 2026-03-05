@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-JOB_SCRIPT="/data/homepage/scripts/sync-data.sh"
-LOG_FILE="/data/homepage/logs/sync-data.log"
+JOB_SCRIPT="/data/old-homepage-admin/scripts/sync-data.sh"
+LOG_FILE="/data/old-homepage-admin/logs/sync-data.log"
 CRON_TAG="# SYNC_ASSETS_AND_JSON_JOB"
 
-mkdir -p /data/homepage/logs
+mkdir -p /data/old-homepage-admin/logs
 
 if [[ ! -x "$JOB_SCRIPT" ]]; then
   echo "[ERROR] 실행 스크립트가 없거나 실행 권한이 없습니다: $JOB_SCRIPT"
@@ -21,7 +21,7 @@ crontab -l 2>/dev/null > "$TMP_CRON" || true
 
 # 기존 동일 작업 제거(중복 방지)
 sed -i '/SYNC_ASSETS_AND_JSON_JOB/d' "$TMP_CRON"
-sed -i '\|/data/homepage/scripts/sync-data.sh|d' "$TMP_CRON"
+sed -i '\|/data/old-homepage-admin/scripts/sync-data.sh|d' "$TMP_CRON"
 sed -i '/CRON_TZ=Asia\/Seoul/d' "$TMP_CRON"
 
 # 새 항목 추가
