@@ -70,7 +70,6 @@ on_error() {
 - 명령: ${cmd}
 - exit code: ${exit_code}
 - 시각: $(date '+%Y-%m-%d %H:%M:%S')"
-
   exit "$exit_code"
 }
 
@@ -111,22 +110,36 @@ send_slack "🚀 [sync-assets-and-json] 시작
 fetch_snapshot() {
   log "Fetching blog.json ..."
   curl -fsSL "$BLOG_API_URL" -o "$TMP_DIR/blog.raw.json"
-  jq 'if type=="array" then . elif has("data") then .data else . end | . // []' "$TMP_DIR/blog.raw.json" > "$TMP_DIR/blog.json"
+  jq '
+    if type=="array" then .
+    elif type=="object" and (.data|type=="array") then .data
+    else []
+    end
+  ' "$TMP_DIR/blog.raw.json" > "$TMP_DIR/blog.json"
   jq -e 'type=="array"' "$TMP_DIR/blog.json" >/dev/null
 
   log "Fetching broadcast.json ..."
   curl -fsSL "$BROADCAST_API_URL" -o "$TMP_DIR/broadcast.raw.json"
-  jq 'if type=="array" then . elif has("data") then .data else . end | . // []' "$TMP_DIR/broadcast.raw.json" > "$TMP_DIR/broadcast.json"
+  jq '
+    if type=="array" then .
+    elif type=="object" and (.data|type=="array") then .data
+    else []
+    end
+  ' "$TMP_DIR/broadcast.raw.json" > "$TMP_DIR/broadcast.json"
   jq -e 'type=="array"' "$TMP_DIR/broadcast.json" >/dev/null
 
-  log "Fetching youtube.json ..."
+  log "Fetching youtube.json (raw response as-is) ..."
   curl -fsSL "$YOUTUBE_API_URL" -o "$TMP_DIR/youtube.raw.json"
-  jq 'if type=="array" then . elif has("data") then .data else . end | . // []' "$TMP_DIR/youtube.raw.json" > "$TMP_DIR/youtube.json"
-  jq -e 'type=="array"' "$TMP_DIR/youtube.json" >/dev/null
+  # youtube는 응답 구조 그대로 저장
+  jq '.' "$TMP_DIR/youtube.raw.json" > "$TMP_DIR/youtube.json"
 
-  log "Fetching lawyers.json (.data only) ..."
+  log "Fetching lawyers.json (.data array only) ..."
   curl -fsSL "$LAWYER_API_URL" -o "$TMP_DIR/lawyers.raw.json"
-  jq '.data // []' "$TMP_DIR/lawyers.raw.json" > "$TMP_DIR/lawyers.json"
+  jq '
+    if type=="object" and (.data|type=="array") then .data
+    else []
+    end
+  ' "$TMP_DIR/lawyers.raw.json" > "$TMP_DIR/lawyers.json"
   jq -e 'type=="array"' "$TMP_DIR/lawyers.json" >/dev/null
 }
 
