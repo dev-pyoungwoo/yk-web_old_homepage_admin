@@ -8,7 +8,7 @@ crontab -l 2>/dev/null > "$TMP_CRON" || true
 
 # 해당 작업 제거
 sed -i '/SYNC_ASSETS_AND_JSON_JOB/d' "$TMP_CRON"
-sed -i '\|/data/homepage/scripts/sync-assets-and-json.sh|d' "$TMP_CRON"
+sed -i '\|/data/homepage/scripts/sync-data.sh|d' "$TMP_CRON"
 sed -i '/CRON_TZ=Asia\/Seoul/d' "$TMP_CRON"
 
 # 내용이 비어있으면 crontab 제거

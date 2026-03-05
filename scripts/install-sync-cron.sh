@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-JOB_SCRIPT="/data/homepage/scripts/sync-assets-and-json.sh"
-LOG_FILE="/data/homepage/logs/sync-assets-and-json.log"
+JOB_SCRIPT="/data/homepage/scripts/sync-data.sh"
+LOG_FILE="/data/homepage/logs/sync-data.log"
 CRON_TAG="# SYNC_ASSETS_AND_JSON_JOB"
 
 mkdir -p /data/homepage/logs
@@ -21,7 +21,7 @@ crontab -l 2>/dev/null > "$TMP_CRON" || true
 
 # 기존 동일 작업 제거(중복 방지)
 sed -i '/SYNC_ASSETS_AND_JSON_JOB/d' "$TMP_CRON"
-sed -i '\|/data/homepage/scripts/sync-assets-and-json.sh|d' "$TMP_CRON"
+sed -i '\|/data/homepage/scripts/sync-data.sh|d' "$TMP_CRON"
 sed -i '/CRON_TZ=Asia\/Seoul/d' "$TMP_CRON"
 
 # 새 항목 추가

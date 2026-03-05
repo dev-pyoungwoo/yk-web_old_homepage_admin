@@ -8,7 +8,7 @@ REPO_DIR="/data/homepage"
 APPS_DIR="$REPO_DIR/apps"
 JSON_DIR="$REPO_DIR/packages/json/src"
 SRC_UPLOAD_DIR="/data/upload_file"
-LOCK_FILE="/tmp/sync-assets-and-json.lock"
+LOCK_FILE="/tmp/sync-data.lock"
 
 BRANCHES=("dev" "live")
 APPS=("brand" "crime" "divorce" "civil" "assault" "inherit" "drug" "traffic" "school")
@@ -63,7 +63,7 @@ on_error() {
   local cmd="${2:-unknown}"
 
   log "ERROR at line $line_no: $cmd (exit=$exit_code)"
-  send_slack "❌ [sync-assets-and-json] 실패
+  send_slack "❌ [sync-data] 실패
 - 서버: ${HOSTNAME_NOW}
 - 경로: ${REPO_DIR}
 - 라인: ${line_no}
@@ -98,7 +98,7 @@ fi
 
 TMP_DIR="$(mktemp -d)"
 
-send_slack "🚀 [sync-assets-and-json] 시작
+send_slack "🚀 [sync-data] 시작
 - 서버: ${HOSTNAME_NOW}
 - 경로: ${REPO_DIR}
 - 브랜치: ${BRANCHES[*]}
@@ -221,7 +221,7 @@ done
 ELAPSED_SEC="$(( $(date +%s) - START_TS ))"
 log "Job finished (${ELAPSED_SEC}s)"
 
-send_slack "✅ [sync-assets-and-json] 완료
+send_slack "✅ [sync-data] 완료
 - 서버: ${HOSTNAME_NOW}
 - 경로: ${REPO_DIR}
 - 브랜치: ${BRANCHES[*]}
