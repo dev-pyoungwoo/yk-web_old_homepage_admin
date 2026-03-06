@@ -26,6 +26,7 @@ SLACK_WEBHOOK_URL=""
 TMP_DIR=""
 START_TS="$(date +%s)"
 HOSTNAME_NOW="$(hostname)"
+DIFF_SUMMARY=""
 
 ########################################
 # Utils
@@ -144,6 +145,74 @@ fetch_snapshot() {
 }
 
 ########################################
+# JSON diff (added / deleted / modified counts)
+# Usage: json_array_diff <old_file> <new_file> <key_field>
+#   key_field: e.g. boardSeq, id, lawyerSeq (optional; if empty, only length diff)
+# Output: "added deleted modified" (space-separated)
+########################################
+json_array_diff() {
+  local old_file="$1"
+  local new_file="$2"
+  local key_field="${3:-}"
+
+  if [[ ! -f "$old_file" ]]; then
+    # 처음 배포 시 등 이전 파일 없음 → 전부 추가
+    local new_len
+    new_len="$(jq 'length' "$new_file")"
+    echo "${new_len} 0 0"
+    return
+  fi
+
+  if [[ -z "$key_field" ]]; then
+    # 키 없으면 길이만 비교 (추가/삭제만, 수정은 0)
+    local old_len new_len
+    old_len="$(jq 'length' "$old_file")"
+    new_len="$(jq 'length' "$new_file")"
+    local added=0 deleted=0
+    if (( new_len > old_len )); then
+      added=$(( new_len - old_len ))
+    else
+      deleted=$(( old_len - new_len ))
+    fi
+    echo "${added} ${deleted} 0"
+    return
+  fi
+
+  jq -nc \
+    --slurpfile old "$old_file" \
+    --slurpfile new "$new_file" \
+    --arg key "$key_field" '
+    ($old[0] | length) as $old_len |
+    ($new[0] | length) as $new_len |
+    (($old[0] | map(.[$key]?) | map(select(. != null)) | unique) // []) as $old_ids |
+    (($new[0] | map(.[$key]?) | map(select(. != null)) | unique) // []) as $new_ids |
+    ($old[0] | map(select(.[$key] != null)) | index_by(.[$key]) // {}) as $old_by |
+    ($new[0] | map(select(.[$key] != null)) | index_by(.[$key]) // {}) as $new_by |
+    ($old_ids - $new_ids | length) as $deleted |
+    ($new_ids - $old_ids | length) as $added |
+    (($old_ids | map(select(. as $id | $new_ids | index($id) != null))) | map(select(($old_by[.] | tostring) != ($new_by[.] | tostring))) | length) as $modified |
+    [$added, $deleted, $modified] | @tsv
+  ' | tr '\t' ' '
+}
+
+# youtube.json은 구조가 객체일 수 있음 → .data 배열만 비교
+json_youtube_diff() {
+  local old_file="$1"
+  local new_file="$2"
+  local key_field="${3:-id}"
+
+  local old_arr="$TMP_DIR/yt_old.json"
+  local new_arr="$TMP_DIR/yt_new.json"
+  if [[ -f "$old_file" ]]; then
+    jq 'if type=="array" then . elif .data|type=="array" then .data else [] end' "$old_file" 2>/dev/null > "$old_arr" || echo "[]" > "$old_arr"
+  else
+    echo "[]" > "$old_arr"
+  fi
+  jq 'if type=="array" then . elif .data|type=="array" then .data else [] end' "$new_file" 2>/dev/null > "$new_arr" || echo "[]" > "$new_arr"
+  json_array_diff "$old_arr" "$new_arr" "$key_field"
+}
+
+########################################
 # upload_file sync (changed/new only)
 ########################################
 sync_upload_file_to_apps() {
@@ -179,6 +248,25 @@ process_branch() {
 
   git reset --hard "origin/$branch"
   git clean -fd
+
+  # 첫 브랜치에서만 이전 JSON과 새 스냅샷 비교 → Slack용 요약
+  if [[ -z "${DIFF_SUMMARY:-}" ]]; then
+    log "Computing JSON diff for Slack summary ..."
+    local added deleted modified
+    DIFF_SUMMARY="JSON 변경 요약:\n"
+    # blog / broadcast: boardSeq, lawyers: lawyerSeq 또는 id, youtube: .data 배열 기준
+    for name in blog broadcast lawyers; do
+      local key="boardSeq"
+      [[ "$name" == "lawyers" ]] && key="lawyerSeq"
+      local old_f="$JSON_DIR/$name.json"
+      new_f="$TMP_DIR/$name.json"
+      read -r added deleted modified <<< "$(json_array_diff "$old_f" "$new_f" "$key")"
+      DIFF_SUMMARY="${DIFF_SUMMARY}- ${name}.json: 추가 ${added}, 삭제 ${deleted}, 수정 ${modified}\n"
+    done
+    # youtube: 구조가 다를 수 있음
+    read -r added deleted modified <<< "$(json_youtube_diff "$JSON_DIR/youtube.json" "$TMP_DIR/youtube.json" "id")"
+    DIFF_SUMMARY="${DIFF_SUMMARY}- youtube.json: 추가 ${added}, 삭제 ${deleted}, 수정 ${modified}\n"
+  fi
 
   # JSON apply
   cp -f "$TMP_DIR/blog.json" "$JSON_DIR/blog.json"
@@ -226,4 +314,5 @@ send_slack "✅ [sync-data] 완료
 - 경로: ${REPO_DIR}
 - 브랜치: ${BRANCHES[*]}
 - 소요시간: ${ELAPSED_SEC}s
-- 시각: $(date '+%Y-%m-%d %H:%M:%S')"
+- 시각: $(date '+%Y-%m-%d %H:%M:%S')
+$(echo -e "${DIFF_SUMMARY:-}")"
