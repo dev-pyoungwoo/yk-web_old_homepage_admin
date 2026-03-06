@@ -186,11 +186,11 @@ json_array_diff() {
     ($new[0] | length) as $new_len |
     (($old[0] | map(.[$key]?) | map(select(. != null)) | unique) // []) as $old_ids |
     (($new[0] | map(.[$key]?) | map(select(. != null)) | unique) // []) as $new_ids |
-    ($old[0] | map(select(.[$key] != null)) | index_by(.[$key]) // {}) as $old_by |
-    ($new[0] | map(select(.[$key] != null)) | index_by(.[$key]) // {}) as $new_by |
+    ($old[0] | map(select(.[$key] != null)) | map({key: (.[$key] | tostring), value: .}) | from_entries // {}) as $old_by |
+    ($new[0] | map(select(.[$key] != null)) | map({key: (.[$key] | tostring), value: .}) | from_entries // {}) as $new_by |
     ($old_ids - $new_ids | length) as $deleted |
     ($new_ids - $old_ids | length) as $added |
-    (($old_ids | map(select(. as $id | $new_ids | index($id) != null))) | map(select(($old_by[.] | tostring) != ($new_by[.] | tostring))) | length) as $modified |
+    (($old_ids | map(select(. as $id | $new_ids | index($id) != null))) | map(select(($old_by[(. | tostring)] | tostring) != ($new_by[(. | tostring)] | tostring))) | length) as $modified |
     [$added, $deleted, $modified] | @tsv
   ' | tr '\t' ' '
 }
