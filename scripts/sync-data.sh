@@ -178,7 +178,7 @@ json_array_diff() {
     return
   fi
 
-  jq -nc \
+  jq -rnc \
     --slurpfile old "$old_file" \
     --slurpfile new "$new_file" \
     --arg key "$key_field" '
@@ -192,7 +192,7 @@ json_array_diff() {
     ($new_ids - $old_ids | length) as $added |
     (($old_ids | map(select(. as $id | $new_ids | index($id) != null))) | map(select(($old_by[(. | tostring)] | tostring) != ($new_by[(. | tostring)] | tostring))) | length) as $modified |
     [$added, $deleted, $modified] | @tsv
-  ' | tr '\t' ' '
+  '
 }
 
 # youtube.json은 구조가 객체일 수 있음 → .data 배열만 비교
