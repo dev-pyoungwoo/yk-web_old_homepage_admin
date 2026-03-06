@@ -254,18 +254,32 @@ process_branch() {
     log "Computing JSON diff for Slack summary ..."
     local added deleted modified
     DIFF_SUMMARY="JSON 변경 요약:\n"
-    # blog / broadcast: boardSeq, lawyers: lawyerSeq 또는 id, youtube: .data 배열 기준
+
+    local any_change=0
+    # blog / broadcast: boardSeq, lawyers: lawyerSeq, youtube: .data 배열 기준
     for name in blog broadcast lawyers; do
       local key="boardSeq"
       [[ "$name" == "lawyers" ]] && key="lawyerSeq"
       local old_f="$JSON_DIR/$name.json"
-      new_f="$TMP_DIR/$name.json"
+      local new_f="$TMP_DIR/$name.json"
+
       read -r added deleted modified <<< "$(json_array_diff "$old_f" "$new_f" "$key")"
-      DIFF_SUMMARY="${DIFF_SUMMARY}- ${name}.json: 추가 ${added}, 삭제 ${deleted}, 수정 ${modified}\n"
+      if (( added != 0 || deleted != 0 || modified != 0 )); then
+        any_change=1
+        DIFF_SUMMARY="${DIFF_SUMMARY}- ${name}.json\n  - 추가: ${added}\n  - 삭제: ${deleted}\n  - 수정: ${modified}\n"
+      fi
     done
+
     # youtube: 구조가 다를 수 있음
     read -r added deleted modified <<< "$(json_youtube_diff "$JSON_DIR/youtube.json" "$TMP_DIR/youtube.json" "id")"
-    DIFF_SUMMARY="${DIFF_SUMMARY}- youtube.json: 추가 ${added}, 삭제 ${deleted}, 수정 ${modified}\n"
+    if (( added != 0 || deleted != 0 || modified != 0 )); then
+      any_change=1
+      DIFF_SUMMARY="${DIFF_SUMMARY}- youtube.json\n  - 추가: ${added}\n  - 삭제: ${deleted}\n  - 수정: ${modified}\n"
+    fi
+
+    if (( any_change == 0 )); then
+      DIFF_SUMMARY="${DIFF_SUMMARY}- 모든 JSON에서 추가/삭제/수정된 항목이 없습니다.\n"
+    fi
   fi
 
   # JSON apply
