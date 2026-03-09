@@ -191,7 +191,11 @@ json_array_diff() {
     ($old_ids - $new_ids | length) as $deleted |
     ($new_ids - $old_ids | length) as $added |
     (($old_ids | map(select(. as $id | $new_ids | index($id) != null))) | map(select(($old_by[(. | tostring)] | tostring) != ($new_by[(. | tostring)] | tostring))) | length) as $modified |
-    [$added, $deleted, $modified] | @tsv
+    (if ($added == 0 and $deleted == 0 and $modified == 0) and ($old_len != $new_len) then
+       (if $new_len > $old_len then [$new_len - $old_len, 0, 0] else [0, $old_len - $new_len, 0] end)
+     elif ($added == 0 and $deleted == 0 and $modified == 0) and (($old[0] | tostring) != ($new[0] | tostring)) then
+       [0, 0, 1]
+     else [$added, $deleted, $modified] end) | @tsv
   '
 }
 
