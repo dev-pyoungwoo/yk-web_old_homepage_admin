@@ -239,6 +239,7 @@ sync_upload_file_to_apps() {
 ########################################
 process_branch() {
   local branch="$1"
+  local push_out
   log "=== Processing branch: $branch ==="
 
   cd "$REPO_DIR"
@@ -309,7 +310,20 @@ process_branch() {
   fi
 
   git commit -m "chore: sync upload_file and api json ($(date '+%Y-%m-%d %H:%M:%S'))"
-  git push origin "$branch"
+
+  # 비대화형(cron 등)에서 자격 증명 프롬프트로 멈추지 않게 함
+  GIT_TERMINAL_PROMPT=0
+  if ! push_out="$(git push origin "$branch" 2>&1)"; then
+    log "ERROR: git push failed for '$branch': $push_out"
+    send_slack "❌ [sync-data] git push 실패
+- 서버: ${HOSTNAME_NOW}
+- 브랜치: ${branch}
+- 경로: ${REPO_DIR}
+- 원인(아래 Git 메시지 참고): ${push_out}
+- 시각: $(date '+%Y-%m-%d %H:%M:%S')"
+    exit 1
+  fi
+  [[ -n "$push_out" ]] && log "git push: $push_out"
 
   log "Pushed '$branch' successfully"
 }
