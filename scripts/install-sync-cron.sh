@@ -27,7 +27,8 @@ sed -i '/CRON_TZ=Asia\/Seoul/d' "$TMP_CRON"
 # 새 항목 추가
 {
   echo "CRON_TZ=Asia/Seoul"
-  echo "0 3,15 * * * /bin/bash $JOB_SCRIPT >> $LOG_FILE 2>&1 $CRON_TAG"
+  # 매일 새벽 3시(KST, CRON_TZ=Asia/Seoul) 한 번만
+  echo "0 3 * * * /bin/bash $JOB_SCRIPT >> $LOG_FILE 2>&1 $CRON_TAG"
 } >> "$TMP_CRON"
 
 crontab "$TMP_CRON"
