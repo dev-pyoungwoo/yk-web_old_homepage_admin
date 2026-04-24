@@ -16,7 +16,6 @@ APPS=("brand" "crime" "divorce" "civil" "assault" "inherit" "drug" "traffic" "sc
 BLOG_API_URL="https://api.yklawfirm.co.kr/v1/board/json?commonGroupType=BLOG"
 BROADCAST_API_URL="https://api.yklawfirm.co.kr/v1/board/json?commonGroupType=MEDIA_NEWS"
 YOUTUBE_API_URL="https://api.yklawfirm.co.kr/v1/youtube"
-LAWYER_API_URL="https://api.yklawfirm.co.kr/v1/lawyer"
 
 SLACK_WEBHOOK_URL=""
 
@@ -134,20 +133,12 @@ fetch_snapshot() {
   # youtube는 응답 구조 그대로 저장
   jq '.' "$TMP_DIR/youtube.raw.json" > "$TMP_DIR/youtube.json"
 
-  log "Fetching lawyers.json (.data array only) ..."
-  curl -fsSL "$LAWYER_API_URL" -o "$TMP_DIR/lawyers.raw.json"
-  jq '
-    if type=="object" and (.data|type=="array") then .data
-    else []
-    end
-  ' "$TMP_DIR/lawyers.raw.json" > "$TMP_DIR/lawyers.json"
-  jq -e 'type=="array"' "$TMP_DIR/lawyers.json" >/dev/null
 }
 
 ########################################
 # JSON diff (added / deleted / modified counts)
 # Usage: json_array_diff <old_file> <new_file> <key_field>
-#   key_field: e.g. boardSeq, id, lawyerSeq (optional; if empty, only length diff)
+#   key_field: e.g. boardSeq, id (optional; if empty, only length diff)
 # Output: "added deleted modified" (space-separated)
 ########################################
 json_array_diff() {
@@ -261,10 +252,9 @@ process_branch() {
     DIFF_SUMMARY="JSON 변경 요약:\n"
 
     local any_change=0
-    # blog / broadcast: boardSeq, lawyers: lawyerSeq, youtube: .data 배열 기준
-    for name in blog broadcast lawyers; do
+    # blog / broadcast: boardSeq, youtube: .data 배열 기준
+    for name in blog broadcast; do
       local key="boardSeq"
-      [[ "$name" == "lawyers" ]] && key="lawyerSeq"
       local old_f="$JSON_DIR/$name.json"
       local new_f="$TMP_DIR/$name.json"
 
@@ -291,7 +281,6 @@ process_branch() {
   cp -f "$TMP_DIR/blog.json" "$JSON_DIR/blog.json"
   cp -f "$TMP_DIR/broadcast.json" "$JSON_DIR/broadcast.json"
   cp -f "$TMP_DIR/youtube.json" "$JSON_DIR/youtube.json"
-  cp -f "$TMP_DIR/lawyers.json" "$JSON_DIR/lawyers.json"
 
   # upload_file apply
   sync_upload_file_to_apps
@@ -301,7 +290,6 @@ process_branch() {
     packages/json/src/blog.json \
     packages/json/src/broadcast.json \
     packages/json/src/youtube.json \
-    packages/json/src/lawyers.json \
     apps/*/public/upload_file
 
   if git diff --cached --quiet; then
