@@ -41,6 +41,33 @@ need_cmd() {
   }
 }
 
+# 큰 JSON 다운로드용: 조기 끊김(curl 18 CURLE_PARTIAL_FILE)·일시 네트워크 오류에 재시도
+curl_fetch_json() {
+  local label="$1"
+  local url="$2"
+  local out="$3"
+  local max="${CURL_FETCH_MAX_ATTEMPTS:-5}"
+  local i err errfile
+  errfile="${TMP_DIR}/.curl-${label}.err"
+  for ((i = 1; i <= max; i++)); do
+    if curl -fsSL \
+      --connect-timeout "${CURL_CONNECT_TIMEOUT:-30}" \
+      --max-time "${CURL_MAX_TIME_SECONDS:-900}" \
+      --compressed \
+      "$url" -o "$out" 2>"$errfile"; then
+      rm -f "$errfile"
+      return 0
+    fi
+    err=$?
+    log "WARNING: ${label} 다운로드 실패 (exit=${err}, 시도 ${i}/${max})"
+    [[ -s "$errfile" ]] && log "curl: $(head -c 400 "$errfile" | tr '\n' ' ')"
+    rm -f "$out"
+    ((i < max)) && sleep $((i * 3))
+  done
+  rm -f "$errfile"
+  return "$err"
+}
+
 send_slack() {
   local message="$1"
   local payload
@@ -109,7 +136,7 @@ send_slack "🚀 [sync-data] 시작
 ########################################
 fetch_snapshot() {
   log "Fetching blog.json ..."
-  curl -fsSL "$BLOG_API_URL" -o "$TMP_DIR/blog.raw.json"
+  curl_fetch_json "blog" "$BLOG_API_URL" "$TMP_DIR/blog.raw.json"
   jq '
     if type=="array" then .
     elif type=="object" and (.data|type=="array") then .data
@@ -119,7 +146,7 @@ fetch_snapshot() {
   jq -e 'type=="array"' "$TMP_DIR/blog.json" >/dev/null
 
   log "Fetching broadcast.json ..."
-  curl -fsSL "$BROADCAST_API_URL" -o "$TMP_DIR/broadcast.raw.json"
+  curl_fetch_json "broadcast" "$BROADCAST_API_URL" "$TMP_DIR/broadcast.raw.json"
   jq '
     if type=="array" then .
     elif type=="object" and (.data|type=="array") then .data
@@ -129,7 +156,7 @@ fetch_snapshot() {
   jq -e 'type=="array"' "$TMP_DIR/broadcast.json" >/dev/null
 
   log "Fetching youtube.json (raw response as-is) ..."
-  curl -fsSL "$YOUTUBE_API_URL" -o "$TMP_DIR/youtube.raw.json"
+  curl_fetch_json "youtube" "$YOUTUBE_API_URL" "$TMP_DIR/youtube.raw.json"
   # youtube는 응답 구조 그대로 저장
   jq '.' "$TMP_DIR/youtube.raw.json" > "$TMP_DIR/youtube.json"
 
