@@ -10,17 +10,18 @@ JSON_DIR="$REPO_DIR/packages/json/src"
 SRC_UPLOAD_DIR="/data/upload_file"
 LOCK_FILE="/tmp/sync-data.lock"
 
-# mktemp 작업 디렉터리: /tmp 가득 차면 jq/curl이 "No space left on device" 로 실패함.
-# 예: export SYNC_DATA_TMPDIR=/data/tmp  (여유 파티션)
+# mktemp 작업 디렉터리: 루트(/) 가득 차면 /tmp에서 jq/curl이 ENOSPC로 실패할 수 있음.
+# 다른 경로 쓸 때: export SYNC_DATA_TMPDIR=/원하는/경로
 # 최소 여유: SYNC_DATA_MIN_FREE_MB (기본 256MiB 미만이면 시작 전 종료)
-SYNC_DATA_TMPDIR="${SYNC_DATA_TMPDIR:-${TMPDIR:-/tmp}}"
+# 기본값 /data/tmp: 이 VM은 /data에 여유 디스크가 있음(환경변수로 덮어쓰기 가능)
+SYNC_DATA_TMPDIR="${SYNC_DATA_TMPDIR:-/data/tmp}"
 SYNC_DATA_MIN_FREE_MB="${SYNC_DATA_MIN_FREE_MB:-256}"
 
 BRANCHES=("dev" "live")
 APPS=("brand" "crime" "divorce" "civil" "assault" "inherit" "drug" "traffic" "school")
 
 BLOG_API_URL="https://api.yklawfirm.co.kr/v1/board/json?commonGroupType=BLOG"
-BROADCAST_API_URL="https://api.yklawfirm. co.kr/v1/board/json?commonGroupType=MEDIA_NEWS"
+BROADCAST_API_URL="https://api.yklawfirm.co.kr/v1/board/json?commonGroupType=MEDIA_NEWS"
 YOUTUBE_API_URL="https://api.yklawfirm.co.kr/v1/youtube"
 
 SLACK_WEBHOOK_URL=""
