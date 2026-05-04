@@ -255,15 +255,16 @@ test_azure_connection() {
         log "권한 변경: chmod 600 ${key_file}"
     fi
     
-    # Azure VM 연결 테스트
-    if ssh -i "$key_file" -o StrictHostKeyChecking=no -o ConnectTimeout=10 \
-        "${AZURE_USER}@${AZURE_SERVER}" "echo '연결 성공'" >/dev/null 2>&1; then
-        log "✅ Azure VM 연결 성공"
-        return 0
-    else
+    # Azure VM 연결 테스트 (BatchMode: 비밀번호 프롬프트 없이 즉시 실패)
+    local ssh_out
+    ssh_out=$(ssh -i "$key_file" -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10 \
+        "${AZURE_USER}@${AZURE_SERVER}" "echo '연결 성공'" 2>&1) || {
         log "ERROR: Azure VM 연결 실패"
+        log "SSH 진단 메시지: ${ssh_out}"
         return 1
-    fi
+    }
+    log "✅ Azure VM 연결 성공"
+    return 0
 }
 
 # 백업 실행 함수
@@ -287,7 +288,7 @@ backup_database() {
     log "Azure VM에서 데이터베이스 덤프 생성 중..."
     
     # SSH를 통해 Azure VM에서 mysqldump 실행하고 결과를 로컬로 받아옴
-    if ssh -i "$key_file" -o StrictHostKeyChecking=no -o ConnectTimeout=10 \
+    if ssh -i "$key_file" -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10 \
         "${AZURE_USER}@${AZURE_SERVER}" \
         "export MYSQL_PWD='${DB_PASSWORD}' && mysqldump -h ${DB_HOST} -P ${DB_PORT} -u ${DB_USER} \
         --single-transaction \
