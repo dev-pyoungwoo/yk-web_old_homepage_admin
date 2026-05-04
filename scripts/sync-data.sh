@@ -51,6 +51,7 @@ curl_fetch_json() {
   errfile="${TMP_DIR}/.curl-${label}.err"
   for ((i = 1; i <= max; i++)); do
     # --http1.1: 일부 프록시/HTTP2에서 조기 끊김(curl 18)이 나는 경우 완화
+    # if/fi 바깥에서 err=$? 하면 $?가 0으로 바뀌는 경우가 있음 → else 안에서만 캡처
     if curl -fsSL \
       --http1.1 \
       --connect-timeout "${CURL_CONNECT_TIMEOUT:-30}" \
@@ -59,8 +60,9 @@ curl_fetch_json() {
       "$url" -o "$out" 2>"$errfile"; then
       rm -f "$errfile"
       return 0
+    else
+      err=$?
     fi
-    err=$?
     log "WARNING: ${label} 다운로드 실패 (exit=${err}, 시도 ${i}/${max})"
     [[ -s "$errfile" ]] && log "curl: $(head -c 400 "$errfile" | tr '\n' ' ')"
     rm -f "$out"
