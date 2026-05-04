@@ -50,7 +50,9 @@ curl_fetch_json() {
   local i err errfile
   errfile="${TMP_DIR}/.curl-${label}.err"
   for ((i = 1; i <= max; i++)); do
+    # --http1.1: 일부 프록시/HTTP2에서 조기 끊김(curl 18)이 나는 경우 완화
     if curl -fsSL \
+      --http1.1 \
       --connect-timeout "${CURL_CONNECT_TIMEOUT:-30}" \
       --max-time "${CURL_MAX_TIME_SECONDS:-900}" \
       --compressed \
@@ -65,6 +67,7 @@ curl_fetch_json() {
     ((i < max)) && sleep $((i * 3))
   done
   rm -f "$errfile"
+  log "ERROR: ${label} 다운로드 ${max}회 시도 후 실패 (마지막 exit=${err}) url=${url}"
   return "$err"
 }
 
