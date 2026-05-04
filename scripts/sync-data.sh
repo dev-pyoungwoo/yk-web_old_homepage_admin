@@ -10,11 +10,17 @@ JSON_DIR="$REPO_DIR/packages/json/src"
 SRC_UPLOAD_DIR="/data/upload_file"
 LOCK_FILE="/tmp/sync-data.lock"
 
+# mktemp 작업 디렉터리: /tmp 가득 차면 jq/curl이 "No space left on device" 로 실패함.
+# 예: export SYNC_DATA_TMPDIR=/data/tmp  (여유 파티션)
+# 최소 여유: SYNC_DATA_MIN_FREE_MB (기본 256MiB 미만이면 시작 전 종료)
+SYNC_DATA_TMPDIR="${SYNC_DATA_TMPDIR:-${TMPDIR:-/tmp}}"
+SYNC_DATA_MIN_FREE_MB="${SYNC_DATA_MIN_FREE_MB:-256}"
+
 BRANCHES=("dev" "live")
 APPS=("brand" "crime" "divorce" "civil" "assault" "inherit" "drug" "traffic" "school")
 
 BLOG_API_URL="https://api.yklawfirm.co.kr/v1/board/json?commonGroupType=BLOG"
-BROADCAST_API_URL="https://api.yklawfirm.co.kr/v1/board/json?commonGroupType=MEDIA_NEWS"
+BROADCAST_API_URL="https://api.yklawfirm. co.kr/v1/board/json?commonGroupType=MEDIA_NEWS"
 YOUTUBE_API_URL="https://api.yklawfirm.co.kr/v1/youtube"
 
 SLACK_WEBHOOK_URL=""
@@ -128,7 +134,28 @@ if ! flock -n 9; then
   exit 0
 fi
 
-TMP_DIR="$(mktemp -d)"
+mkdir -p "$SYNC_DATA_TMPDIR" || {
+  log "ERROR: 임시 디렉터리를 만들 수 없음: $SYNC_DATA_TMPDIR"
+  exit 1
+}
+
+# 큰 JSON 다운로드·jq 처리에 필요한 최소 여유 (같은 파일시스템 기준)
+_min_kb=$((SYNC_DATA_MIN_FREE_MB * 1024))
+_avail_kb="$(df -Pk "$SYNC_DATA_TMPDIR" 2>/dev/null | awk 'END{print $4}')"
+if [[ -n "$_avail_kb" ]] && [[ "$_avail_kb" =~ ^[0-9]+$ ]] && ((_avail_kb < _min_kb)); then
+  log "ERROR: 디스크 여유 부족 (경로: $SYNC_DATA_TMPDIR, 가용 약 $((_avail_kb / 1024))MiB, 필요 ≥ ${SYNC_DATA_MIN_FREE_MB}MiB). 로그의 jq/curl ENOSPC와 동일 원인일 수 있음. 공간 확보 또는 SYNC_DATA_TMPDIR을 여유 파티션으로 설정하세요."
+  exit 1
+fi
+
+TMP_DIR="$(mktemp -d -p "$SYNC_DATA_TMPDIR" sync-data.XXXXXX)" || {
+  log "ERROR: mktemp 실패 (dir=$SYNC_DATA_TMPDIR)"
+  exit 1
+}
+if [[ -n "$_avail_kb" ]] && [[ "$_avail_kb" =~ ^[0-9]+$ ]]; then
+  log "임시 작업 경로: $TMP_DIR (풀=$SYNC_DATA_TMPDIR, df 가용≈$((_avail_kb / 1024))MiB)"
+else
+  log "임시 작업 경로: $TMP_DIR (풀=$SYNC_DATA_TMPDIR, df 스킵)"
+fi
 
 send_slack "🚀 [sync-data] 시작
 - 서버: ${HOSTNAME_NOW}
