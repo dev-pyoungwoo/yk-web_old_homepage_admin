@@ -285,12 +285,79 @@ sync_upload_file_to_apps() {
   done
 }
 
+# API 스냅샷·upload_file을 작업 트리에 반영 (커밋 전 git add 포함)
+apply_sync_to_worktree() {
+  cp -f "$TMP_DIR/blog.json" "$JSON_DIR/blog.json"
+  cp -f "$TMP_DIR/broadcast.json" "$JSON_DIR/broadcast.json"
+  cp -f "$TMP_DIR/youtube.json" "$JSON_DIR/youtube.json"
+  sync_upload_file_to_apps
+  git add \
+    packages/json/src/blog.json \
+    packages/json/src/broadcast.json \
+    packages/json/src/youtube.json \
+    apps/*/public/upload_file
+}
+
+commit_sync_if_changed() {
+  if git diff --cached --quiet; then
+    return 1
+  fi
+  git commit -m "chore: sync upload_file and api json ($(date '+%Y-%m-%d %H:%M:%S'))"
+  return 0
+}
+
+# push 거절 시 로컬 커밋을 버리고 origin을 기준으로 동기화 내용만 다시 올림 (원격 최우선)
+push_with_remote_priority() {
+  local branch="$1"
+  local max="${GIT_PUSH_MAX_ATTEMPTS:-3}"
+  local attempt push_out
+
+  GIT_TERMINAL_PROMPT=0
+  for ((attempt = 1; attempt <= max; attempt++)); do
+    if push_out="$(git push origin "$branch" 2>&1)"; then
+      [[ -n "$push_out" ]] && log "git push: $push_out"
+      log "Pushed '$branch' successfully"
+      return 0
+    fi
+
+    if [[ "$push_out" == *"rejected"* ]] || [[ "$push_out" == *"fetch first"* ]] || [[ "$push_out" == *"non-fast-forward"* ]]; then
+      log "WARNING: push rejected — 원격 우선으로 origin/$branch에 맞춘 뒤 재적용 (${attempt}/${max})"
+      git fetch origin "$branch"
+      git reset --hard "origin/$branch"
+      git clean -fd
+      apply_sync_to_worktree
+      if git diff --cached --quiet; then
+        log "원격 기준으로 반영할 변경 없음 ('$branch')"
+        return 0
+      fi
+      git commit -m "chore: sync upload_file and api json ($(date '+%Y-%m-%d %H:%M:%S'))"
+      continue
+    fi
+
+    log "ERROR: git push failed for '$branch': $push_out"
+    send_slack "❌ [sync-data] git push 실패
+- 서버: ${HOSTNAME_NOW}
+- 브랜치: ${branch}
+- 경로: ${REPO_DIR}
+- 원인(아래 Git 메시지 참고): ${push_out}
+- 시각: $(date '+%Y-%m-%d %H:%M:%S')"
+    return 1
+  done
+
+  log "ERROR: push failed after ${max} remote-first retries on '$branch'"
+  send_slack "❌ [sync-data] git push 실패 (원격 우선 ${max}회 재시도 후)
+- 서버: ${HOSTNAME_NOW}
+- 브랜치: ${branch}
+- 경로: ${REPO_DIR}
+- 시각: $(date '+%Y-%m-%d %H:%M:%S')"
+  return 1
+}
+
 ########################################
 # Branch process
 ########################################
 process_branch() {
   local branch="$1"
-  local push_out
   log "=== Processing branch: $branch ==="
 
   cd "$REPO_DIR"
@@ -337,43 +404,14 @@ process_branch() {
     fi
   fi
 
-  # JSON apply
-  cp -f "$TMP_DIR/blog.json" "$JSON_DIR/blog.json"
-  cp -f "$TMP_DIR/broadcast.json" "$JSON_DIR/broadcast.json"
-  cp -f "$TMP_DIR/youtube.json" "$JSON_DIR/youtube.json"
+  apply_sync_to_worktree
 
-  # upload_file apply
-  sync_upload_file_to_apps
-
-  # stage
-  git add \
-    packages/json/src/blog.json \
-    packages/json/src/broadcast.json \
-    packages/json/src/youtube.json \
-    apps/*/public/upload_file
-
-  if git diff --cached --quiet; then
+  if ! commit_sync_if_changed; then
     log "No changes to commit on '$branch'"
     return 0
   fi
 
-  git commit -m "chore: sync upload_file and api json ($(date '+%Y-%m-%d %H:%M:%S'))"
-
-  # 비대화형(cron 등)에서 자격 증명 프롬프트로 멈추지 않게 함
-  GIT_TERMINAL_PROMPT=0
-  if ! push_out="$(git push origin "$branch" 2>&1)"; then
-    log "ERROR: git push failed for '$branch': $push_out"
-    send_slack "❌ [sync-data] git push 실패
-- 서버: ${HOSTNAME_NOW}
-- 브랜치: ${branch}
-- 경로: ${REPO_DIR}
-- 원인(아래 Git 메시지 참고): ${push_out}
-- 시각: $(date '+%Y-%m-%d %H:%M:%S')"
-    exit 1
-  fi
-  [[ -n "$push_out" ]] && log "git push: $push_out"
-
-  log "Pushed '$branch' successfully"
+  push_with_remote_priority "$branch" || exit 1
 }
 
 ########################################
