@@ -18,7 +18,7 @@ SYNC_DATA_TMPDIR="${SYNC_DATA_TMPDIR:-/data/tmp}"
 SYNC_DATA_MIN_FREE_MB="${SYNC_DATA_MIN_FREE_MB:-256}"
 
 BRANCHES=("dev" "live")
-APPS=("brand" "crime" "divorce" "civil" "assault" "inherit" "drug" "traffic" "school" "estate" "regeneration")
+APPS=("brand" "crime" "divorce" "civil" "assault" "inherit" "drug" "traffic" "school" "estate" "regeneration" "military")
 
 BLOG_API_URL="https://api.yklawfirm.co.kr/v1/board/json?commonGroupType=BLOG"
 BROADCAST_API_URL="https://api.yklawfirm.co.kr/v1/board/json?commonGroupType=MEDIA_NEWS"
