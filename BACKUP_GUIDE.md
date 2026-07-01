@@ -256,7 +256,7 @@ which curl
 # 수동 테스트
 curl -X POST -H 'Content-type: application/json' \
   --data '{"text":"테스트"}' \
-  
+  "$SLACK_WEBHOOK_URL"
 ```
 
 ### 백업 파일이 비어있음

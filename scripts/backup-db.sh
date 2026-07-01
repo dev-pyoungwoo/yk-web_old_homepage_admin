@@ -56,6 +56,7 @@ json_escape() {
 
 # Slack 알림 전송 함수
 send_slack_notification() {
+    [[ -n "$SLACK_WEBHOOK_URL" ]] || return 0
     local status="$1"  # success, error, info
     local title="$2"
     local message="$3"
@@ -140,6 +141,7 @@ EOF
 
 # Slack 알림 전송 함수 (추가 필드 포함)
 send_slack_notification_with_fields() {
+    [[ -n "$SLACK_WEBHOOK_URL" ]] || return 0
     local status="$1"  # success, error, info
     local title="$2"
     shift 2  # status와 title 제거

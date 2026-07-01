@@ -24,7 +24,7 @@ BLOG_API_URL="https://api.yklawfirm.co.kr/v1/board/json?commonGroupType=BLOG"
 BROADCAST_API_URL="https://api.yklawfirm.co.kr/v1/board/json?commonGroupType=MEDIA_NEWS"
 YOUTUBE_API_URL="https://api.yklawfirm.co.kr/v1/youtube"
 
-SLACK_WEBHOOK_URL=""
+SLACK_WEBHOOK_URL="${SLACK_WEBHOOK_URL:-}"
 
 ########################################
 # Globals
@@ -81,6 +81,7 @@ curl_fetch_json() {
 }
 
 send_slack() {
+  [[ -n "$SLACK_WEBHOOK_URL" ]] || return 0
   local message="$1"
   local payload
   payload="$(jq -nc --arg text "$message" '{text: $text}')"
